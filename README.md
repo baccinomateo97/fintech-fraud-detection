@@ -320,7 +320,35 @@ the path configured in `src/config.py`.
 
 Inference requires a locally available trained model.
 
-## 13. Limitations
+## 13. Reproducibility
+
+Random Forest V3 was independently retrained using the
+unified training script, the same temporal training period,
+undersampling strategy, feature engineering and hyperparameters.
+
+The reproduced model achieved the same validation metrics
+as the original model:
+
+| Metric | Original V3 | Reproduced V3 |
+|---|---:|---:|
+| Average Precision | 0.999948 | 0.999948 |
+| Precision | 0.979812 | 0.979812 |
+| Recall | 1.000000 | 1.000000 |
+| False Positives | 15 | 15 |
+| False Negatives | 0 | 0 |
+
+The maximum absolute difference between predicted scores
+was approximately 3.33e-16, consistent with floating-point
+numerical precision.
+
+The experiment can be reproduced with:
+
+```bash
+python src/train_rf.py --version v3 --output models/rf_v3_reproduced.joblib
+```
+The original model artifact is not overwritten.
+
+## 14. Limitations
 
 - PaySim contains synthetic rather than real financial transactions.
 - Fraud patterns may reflect the dataset generation process.
@@ -330,7 +358,7 @@ Inference requires a locally available trained model.
 - The temporal test set was not completely isolated from exploration.
 - The system has not been validated for production deployment.
 
-## 14. Next Steps
+## 15. Next Steps
 
 - Improve automated testing.
 - Consolidate evaluation scripts.
@@ -340,7 +368,7 @@ Inference requires a locally available trained model.
 - Explore probability calibration.
 - Evaluate the system on additional datasets.
 
-## Disclaimer
+## 13. Disclaimer
 
 This project is intended for educational and experimental
 purposes only.

@@ -39,7 +39,7 @@ FEATURE_SETS = {
 # 2. TRAINING FUNCTION
 # ============================================================
 
-def train_model(version):
+def train_model(version, output=None):
 
     features = FEATURE_SETS[version]
 
@@ -48,8 +48,9 @@ def train_model(version):
     print("Features:", features)
     print("Random Forest parameters:", RF_CONFIG)
 
+    # Default path or custom output path
     model_path = Path(
-        f"models/random_forest_{version}.joblib"
+        output if output else f"models/random_forest_{version}.joblib"
     )
 
     # Prevent overwriting existing models
@@ -188,6 +189,13 @@ if __name__ == "__main__":
         help="Random Forest version to train"
     )
 
+    parser.add_argument(
+    "--output",
+    type=str,
+    default=None,
+    help="Optional output path for the trained model"
+)
+
     args = parser.parse_args()
 
-    train_model(args.version)
+    train_model(args.version, args.output)
