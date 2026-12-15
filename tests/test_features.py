@@ -1,6 +1,7 @@
 import pandas as pd
 
-from features import create_features
+from src.features import create_features
+
 
 
 # ============================================================
