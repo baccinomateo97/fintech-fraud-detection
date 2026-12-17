@@ -302,7 +302,7 @@ python src/train_rf.py --help
 Run an inference example:
 
 ```bash
-python src/inference.py
+python -m src.inference
 ```
 
 The inference script loads a previously trained model
@@ -319,6 +319,91 @@ To reproduce training, the dataset must be placed at
 the path configured in `src/config.py`.
 
 Inference requires a locally available trained model.
+
+### AI explanations for analysts
+
+The `ai_explanations/` module adds a structured explanation to the
+experimental risk assessment.
+
+The workflow is:
+
+1. Validate the example transaction.
+2. Calculate its score using Random Forest V3.
+3. Apply the existing risk decision policy.
+4. Prepare transaction details and calculations in Python.
+5. Request and validate a structured explanation from OpenAI.
+
+The explanation contains an operation summary, the engine assessment,
+an observation and a limitation.
+
+#### Setup
+
+Install the dependencies from `requirements.txt`.
+
+Place the trained model at:
+
+```text
+models/random_forest_v3.joblib
+```
+
+Create a `.env` file in the repository root:
+
+```dotenv
+OPENAI_API_KEY=your_api_key_here
+```
+
+The `.env` file and model artifacts are excluded from Git.
+Never commit an actual API key.
+
+#### Run the complete example
+
+From the repository root, with the virtual environment activated:
+
+```bash
+python -m ai_explanations.run_assessment
+```
+
+This command evaluates an example transaction with the local model,
+prints its data and assessment, and requests an explanation from OpenAI.
+The API request consumes credits billed separately from ChatGPT.
+
+Handled API errors, incomplete responses and output validation failures
+leave the original assessment visible and report that the explanation
+is unavailable.
+
+#### Tests
+
+Run the context validation and simulated API failure tests:
+
+```bash
+python -m unittest discover -s tests -p "test_prepare_context.py" -v
+python -m unittest discover -s tests -p "test_explain_risk.py" -v
+```
+
+Run the integration test:
+
+```bash
+python -m unittest discover -s tests -p "test_run_assessment.py" -v
+```
+
+The integration test requires the local V3 model. It checks the reference
+example and replaces the explanation function with a simulated response.
+None of these tests makes a real OpenAI API request.
+
+#### Explanation limitations
+
+The model score and decision are calculated independently of the LLM.
+The LLM is instructed not to change them, confirm fraud, or invent causes.
+
+Structured output validation checks the response format, not the factual
+accuracy of every sentence. Generated explanations still require review.
+
+The amount-to-balance percentage is a descriptive calculation, not
+evidence of which features caused the model score. Scores are not
+calibrated real-world fraud probabilities.
+
+This workflow uses synthetic PaySim data and is intended for educational
+purposes, not real payment decisions.
 
 ## 13. Reproducibility
 
